@@ -30,6 +30,9 @@ explanations need keys; weather (Open-Meteo), geocoding (Nominatim) and drive ti
 The repo includes a snapshot, `data/pulse.json` (729 events, Nov 12 – Dec 26 2026, gathered Dec 12), so
 `pulse.py serve` works right after cloning, with no keys. Run `ingest` again for fresh data.
 
+MapLibre GL JS 5.6.0 (BSD-3-Clause) and deck.gl 9.1.14 (MIT) are bundled in `vendor/` with their licenses and
+served by `pulse.py`, so the page needs no CDN. Map tiles still come from OpenFreeMap.
+
 ## How it works
 
 ```

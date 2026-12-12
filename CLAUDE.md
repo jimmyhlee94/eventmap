@@ -75,7 +75,8 @@ No MCP? The same tools work from the shell: `.venv/bin/python pulse.py ctl <tool
 - `pulse.py` holds everything on the Python side: ingest (Tavily + Claude structured outputs), weather (Open-Meteo),
   geocoding (Nominatim, 1 request/second, cached), drive times (OSRM), the Datalog engine, `World` (facts, insights,
   planner), `Hub` (view state + tools), the HTTP/WebSocket server, the MCP server and the CLI.
-- `index.html` is the whole front end: MapLibre + deck.gl from CDNs, no build step.
+- `index.html` is the whole front end, no build step. MapLibre and deck.gl are bundled in `vendor/` and served by
+  `pulse.py` (`/vendor/...`); keep it that way so the page works where CDNs are blocked.
 - The rules are the `INSIGHT_RULES` and `PLAN_RULES` strings in `pulse.py`. A `%` comment line right above a rule
   becomes its description in the UI. After changing rules, check them with
   `.venv/bin/python pulse.py query "<pred>(...)"`.
@@ -83,4 +84,4 @@ No MCP? The same tools work from the shell: `.venv/bin/python pulse.py ctl <tool
   browser should react) a case in `handle()` in `index.html`.
 - Claude calls use `claude-opus-5-5` through `client.beta.messages.parse` with Pydantic schemas and the server-side
   refusal fallback. Keep that pattern.
-- Verify front-end changes in a browser against a running `serve`; the map needs network access for tiles and CDNs.
+- Verify front-end changes in a browser against a running `serve`; only the map tiles need network access.
