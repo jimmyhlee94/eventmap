@@ -3,31 +3,93 @@
   "output": "triangle-pulse-demo.mp4",
   "fps": 30,
   "width": 1920,
-  "background": ["#0f1630", "#3b3fa8", "#7a4fd8"],
+  "background": [
+    "#0f1630",
+    "#3b3fa8",
+    "#7a4fd8"
+  ],
   "music": null,
   "steps": [
-    {"wait": 2.5},
-    {"caption": "Triangle Pulse: what Raleigh, Durham, Cary and Chapel Hill are doing.", "duration": 3.6},
-    {"wait": 3.8},
-
-    {"caption": "Scrub a month back to two weeks ahead. Size is crowd, glow is hype.", "duration": 4.2},
-    {"js": "window.pulse.cmd('play', {speed: 24})", "duration": 4.4},
-    {"js": "window.pulse.cmd('pause')", "duration": 0.4},
-
-    {"caption": "Ask the agent: where will Saturday be jammed?", "duration": 3.4},
-    {"click": "#q-jam", "duration": 2.6},
-    {"zoom": ".ins.on", "duration": 3.4, "scale": 1.8},
-    {"caption": "Every insight shows the Datalog rule that fired.", "duration": 3.4},
-    {"js": "document.querySelector('.ins.on details')?.setAttribute('open', '')", "duration": 3.6},
-
-    {"click": "#tabs button[data-t=plan]", "duration": 0.6},
-    {"caption": "Free 12 to 5, home by 5: Datalog chains events that fit.", "duration": 3.6},
-    {"click": "#go-plan", "duration": 5},
-    {"zoom": ".plan.on", "duration": 3.6, "scale": 1.7},
-    {"caption": "Routes play out along the day. Claude explains each pick.", "duration": 3.6},
-    {"wait": 5},
-
-    {"caption": "Tavily finds the events and buzz. Claude turns them into facts.", "duration": 3.8},
-    {"wait": 4}
+    {
+      "wait": 2.5
+    },
+    {
+      "caption": "Triangle Pulse: what Raleigh, Durham, Cary and Chapel Hill are doing.",
+      "duration": 3.6
+    },
+    {
+      "wait": 3.8
+    },
+    {
+      "caption": "Shown with sample events (labeled TEST) while the live Tavily ingest runs.",
+      "duration": 3.2
+    },
+    {
+      "wait": 3.4
+    },
+    {
+      "caption": "Scrub a month back to two weeks ahead. Size is crowd, glow is hype.",
+      "duration": 4.2
+    },
+    {
+      "js": "window.pulse.cmd('play', {speed: 24})",
+      "duration": 4.4
+    },
+    {
+      "js": "window.pulse.cmd('pause')",
+      "duration": 0.4
+    },
+    {
+      "caption": "Ask the agent: where will Saturday be jammed?",
+      "duration": 3.4
+    },
+    {
+      "click": "#q-jam",
+      "duration": 2.6
+    },
+    {
+      "zoom": ".ins.on",
+      "duration": 3.4,
+      "scale": 1.8
+    },
+    {
+      "caption": "Every insight shows the Datalog rule that fired.",
+      "duration": 3.4
+    },
+    {
+      "js": "document.querySelector('.ins.on details')?.setAttribute('open', '')",
+      "duration": 3.6
+    },
+    {
+      "click": "#tabs button[data-t=plan]",
+      "duration": 0.6
+    },
+    {
+      "caption": "Free 12 to 5, home by 5: Datalog chains events that fit.",
+      "duration": 3.6
+    },
+    {
+      "click": "#go-plan",
+      "duration": 5
+    },
+    {
+      "zoom": ".plan.on",
+      "duration": 3.6,
+      "scale": 1.7
+    },
+    {
+      "caption": "Routes play out along the day. Claude explains each pick.",
+      "duration": 3.6
+    },
+    {
+      "wait": 5
+    },
+    {
+      "caption": "Tavily finds the events and buzz. Claude turns them into facts.",
+      "duration": 3.8
+    },
+    {
+      "wait": 4
+    }
   ]
 }

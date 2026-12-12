@@ -70,6 +70,8 @@ flies to the area, highlights the collision and pins the rule on the map.
 
 ## Demo video
 
+**[Watch the 75-second demo](demo/triangle-pulse-demo.mp4)** (recorded with sample events labeled TEST while the live Tavily ingest ran).
+
 `demo/shots.json` is a shot list for the companion demo-video tool (Playwright + ffmpeg): it records the running map
 with captions and eased zooms.
 
