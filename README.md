@@ -14,10 +14,13 @@ from about a month back to two weeks ahead. Built for the Claude + Tavily Build 
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env        # add TAVILY_API_KEY and ANTHROPIC_API_KEY
+cp .env.example .env        # add ANTHROPIC_API_KEY, and TAVILY_API_KEY unless you use `tvly login`
 .venv/bin/python pulse.py ingest     # writes data/pulse.json (searches are cached in data/cache)
 .venv/bin/python pulse.py serve      # http://localhost:8765
 ```
+
+Tavily works with either `TAVILY_API_KEY` or the Tavily CLI's saved login (`tvly login`); with the CLI, page text
+comes from a cached `tvly extract` call per page. `--search-only` runs and caches just the Tavily part.
 
 `ingest` options: `--days-back 30 --days-ahead 14 --hype-limit 80 --results 8`. A full run makes about 35 listing
 searches plus 2 buzz searches per event, and about 40 Claude calls (extraction per week and city, hype scoring, plan

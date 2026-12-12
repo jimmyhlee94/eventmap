@@ -12,7 +12,8 @@ Run these yourself if the user asks you to get it going (check each step first; 
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
-- **Keys** live in `.env` (copy `.env.example`): `TAVILY_API_KEY` and `ANTHROPIC_API_KEY`. Ask the user to add them
+- **Keys** live in `.env` (copy `.env.example`): `ANTHROPIC_API_KEY`, and `TAVILY_API_KEY` unless the user is
+  logged in to the Tavily CLI (`tvly login`), which `ingest` uses automatically. Ask the user to add them
   to `.env` themselves. Never ask them to paste a key into the chat, and never print, log or commit `.env`.
 - **Data**: `data/pulse.json` is built by `.venv/bin/python pulse.py ingest`. It spends the user's Tavily and
   Anthropic credits (roughly 35 listing searches, 2 searches per event for buzz, and about 40 Claude calls), so say

@@ -23,6 +23,7 @@ import json
 import math
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -74,8 +75,53 @@ def load_env():
     if env.exists():
         for line in env.read_text().splitlines():
             m = re.match(r"\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*)\s*$", line)
-            if m and not os.environ.get(m.group(1)):
-                os.environ[m.group(1)] = m.group(2).strip().strip('"').strip("'")
+            val = m.group(2).strip().strip('"').strip("'") if m else ""
+            if m and val and not val.endswith("...") and not os.environ.get(m.group(1)):   # skip template placeholders
+                os.environ[m.group(1)] = val
+
+
+class TavilyCLI:
+    """Tavily through the `tvly` CLI and its saved login (`tvly login`), for when no TAVILY_API_KEY is set."""
+    FLAGS = {"search_depth": "--depth", "max_results": "--max-results", "topic": "--topic", "time_range": "--time-range",
+             "start_date": "--start-date", "end_date": "--end-date", "include_raw_content": "--include-raw-content",
+             "include_domains": "--include-domains", "exclude_domains": "--exclude-domains", "country": "--country"}
+
+    def __init__(self, exe):
+        self.exe = exe
+        # the CLI needs a recent Node: prefer the one installed next to it
+        self.env = {**os.environ, "PATH": os.path.dirname(os.path.abspath(exe)) + os.pathsep + os.environ.get("PATH", "")}
+
+    def _run(self, args):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "r.json")
+            r = subprocess.run([self.exe, *args, "-o", out], env=self.env, capture_output=True, text=True, timeout=240)
+            if r.returncode or not os.path.exists(out):
+                raise RuntimeError((r.stderr or r.stdout).strip()[-300:])
+            return json.loads(Path(out).read_text())
+
+    def search(self, query, **kw):
+        # The CLI login can't return page text with a search, so full pages come from a second `extract` call.
+        raw = kw.pop("include_raw_content", None)
+        args = ["search", query, "--include-published-date"]
+        for k, v in kw.items():
+            if v is None or k not in self.FLAGS:
+                continue
+            args += [self.FLAGS[k], ",".join(v) if isinstance(v, (list, tuple)) else str(v)]
+        return self._run(args)
+
+    def extract(self, urls, **kw):
+        return self._run(["extract", *urls, "--format", "markdown"])
+
+
+def tavily_client():
+    if os.environ.get("TAVILY_API_KEY"):
+        from tavily import TavilyClient
+        return TavilyClient(api_key=os.environ["TAVILY_API_KEY"]), "API key"
+    exe = shutil.which("tvly")
+    if exe:
+        return TavilyCLI(exe), "tvly CLI login"
+    return None, None
 
 
 def slug(s, n=48):
@@ -594,15 +640,20 @@ def weekend_or_holiday(d):
 
 def ingest(args):
     load_env()
-    missing = [k for k in ("TAVILY_API_KEY", "ANTHROPIC_API_KEY") if not os.environ.get(k)]
-    if missing:
-        sys.exit(f"missing {', '.join(missing)}: put them in {ROOT / '.env'} (see .env.example)")
     import anthropic
     from pydantic import BaseModel, Field
-    from tavily import TavilyClient
 
-    tv = TavilyClient(api_key=os.environ["TAVILY_API_KEY"])
-    claude = anthropic.Anthropic()
+    tv, how = tavily_client()
+    if not tv:
+        sys.exit(f"no Tavily access: set TAVILY_API_KEY in {ROOT / '.env'} or log in with `tvly login`")
+    log(f"Tavily via {how}")
+    claude = None
+    if not args.search_only:
+        try:
+            claude = anthropic.Anthropic()
+        except Exception:
+            sys.exit("no Anthropic credentials: run `ant auth login` or set ANTHROPIC_API_KEY in .env "
+                     "(or use --search-only to fetch and cache the Tavily searches now)")
     today = date.fromisoformat(args.today) if args.today else date.today()
     d0, d1 = today - timedelta(days=args.days_back), today + timedelta(days=args.days_ahead)
 
@@ -640,10 +691,15 @@ def ingest(args):
         items: list[HypeX]
 
     def ask(schema, system, user, max_tokens=32000):
-        resp = claude.beta.messages.parse(
-            model=MODEL, max_tokens=max_tokens, system=system, output_format=schema,
-            messages=[{"role": "user", "content": user}],
-            betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+        # streamed so long extractions never hit request timeouts
+        with claude.beta.messages.stream(
+                model=MODEL, max_tokens=max_tokens, system=system, output_format=schema,
+                messages=[{"role": "user", "content": user}],
+                betas=["server-side-fallback-2026-07-01"], fallbacks="default") as stream:
+            resp = stream.get_final_message()
+        if getattr(resp, "parsed_output", None) is None and resp.stop_reason not in ("refusal", "max_tokens"):
+            text = next((b.text for b in resp.content if b.type == "text"), "")
+            resp.parsed_output = schema.model_validate_json(text)
         if resp.stop_reason == "refusal":
             raise RuntimeError("Claude declined the request")
         if resp.stop_reason == "max_tokens":
@@ -677,29 +733,68 @@ def ingest(args):
     with ThreadPoolExecutor(8) as ex:
         results = list(ex.map(lambda j: search(**j[2]), jobs))
 
-    # 2. Claude turns each batch of pages into structured events.
-    def extract(job, res):
-        (a, b), city, _ = job
-        docs = []
-        for r in res.get("results", []):
-            body = (r.get("raw_content") or r.get("content") or "")[: args.page_chars]
-            docs.append(f"<page url=\"{r.get('url')}\" title=\"{r.get('title', '')}\">\n{body}\n</page>")
-        if not docs:
-            return []
+    # 2. Claude turns the pages into structured events. Each unique page is read once, for the whole range;
+    #    pages are packed into batches of about --batch-chars characters.
+    def extract(pages):
+        docs = [f"<page url=\"{r.get('url')}\" title=\"{r.get('title', '')}\">\n"
+                f"{(r.get('raw_content') or r.get('content') or '')[: args.page_chars]}\n</page>" for r in pages]
         system = ("You extract real, dated events in the Research Triangle of North Carolina (Raleigh, Durham, Cary, "
                   "Chapel Hill and nearby) from web pages. Only include events that the pages say happen between "
-                  f"{a} and {b}, with a specific date. Today is {today}. Never invent events or numbers: estimate "
+                  f"{d0} and {d1}, with a specific date; list a recurring or multi-day event once per date in that "
+                  f"range (at most 7 dates). Today is {today}. Never invent events or numbers: estimate "
                   "crowd_expected from venue capacity or past editions and say so in crowd_source; set crowd_actual "
-                  "only when a page reports attendance. Use your best knowledge of each venue's coordinates.")
-        user = f"Focus: {city}. Pages:\n\n" + "\n\n".join(docs)
+                  "only when a page reports attendance. Use your best knowledge of each venue's coordinates. "
+                  "Skip events outside the Triangle, online-only events and listings without a date.")
         try:
-            return [e.model_dump() for e in ask(Extraction, system, user).events]
+            return [e.model_dump() for e in ask(Extraction, system, "Pages:\n\n" + "\n\n".join(docs), 64000).events]
         except Exception as ex:
-            log(f"extraction failed for {city} {a}: {ex}")
+            log(f"extraction failed for a batch of {len(pages)} pages: {str(ex)[:200]}")
             return []
-    log(f"extracting events with Claude ({len(jobs)} batches) ...")
+    # Page text: the API returns it with the search; the CLI login needs an extract call (cached per page).
+    missing = sorted({r["url"] for res in results for r in res.get("results", []) if r.get("url") and not r.get("raw_content")})
+    if missing:
+        log(f"fetching full text for {len(missing)} pages ...")
+
+        def page(url):
+            key = "page-" + hashlib.sha1(url.encode()).hexdigest()[:20]
+            try:
+                return url, cached(key, lambda: (tv.extract(urls=[url]).get("results") or [{}])[0].get("raw_content") or "",
+                                   max_age_h=args.cache_hours * 7)
+            except Exception as ex:
+                log(f"extract failed for {url[:80]}: {str(ex)[:100]}")
+                return url, ""
+        with ThreadPoolExecutor(8) as ex:
+            texts = dict(ex.map(page, missing))
+        for res in results:
+            for r in res.get("results", []):
+                if not r.get("raw_content"):
+                    r["raw_content"] = texts.get(r.get("url"), "")
+    n_pages = sum(len(r.get("results", [])) for r in results)
+    log(f"{n_pages} pages from {len(jobs)} searches")
+    if args.search_only:
+        (CACHE / "listings.json").write_text(json.dumps([{"week": [str(j[0][0]), str(j[0][1])], "focus": j[1],
+                                                           "query": j[2]["query"], "results": r.get("results", [])}
+                                                          for j, r in zip(jobs, results)], indent=1))
+        log(f"search-only: listings cached; summary in {CACHE / 'listings.json'}")
+        return
+    unique = {}
+    for res in results:
+        for r in res.get("results", []):
+            if r.get("url") and len(r.get("raw_content") or r.get("content") or "") > 200:
+                unique.setdefault(r["url"], r)
+    packs, cur, size = [], [], 0
+    for r in sorted(unique.values(), key=lambda r: r["url"]):
+        n = min(len(r.get("raw_content") or r.get("content") or ""), args.page_chars)
+        if cur and size + n > args.batch_chars:
+            packs.append(cur)
+            cur, size = [], 0
+        cur.append(r)
+        size += n
+    if cur:
+        packs.append(cur)
+    log(f"extracting events with Claude: {len(unique)} pages in {len(packs)} batches ...")
     with ThreadPoolExecutor(args.claude_workers) as ex:
-        batches = list(ex.map(lambda jr: extract(*jr), zip(jobs, results)))
+        batches = list(ex.map(extract, packs))
 
     events = {}
     for e in (e for bt in batches for e in bt):
@@ -1531,10 +1626,12 @@ def main():
     p.add_argument("--days-ahead", type=int, default=14)
     p.add_argument("--today", help="pretend today is YYYY-MM-DD")
     p.add_argument("--results", type=int, default=8, help="Tavily results per listing search")
-    p.add_argument("--page-chars", type=int, default=5000)
+    p.add_argument("--page-chars", type=int, default=20000, help="max characters read per page")
+    p.add_argument("--batch-chars", type=int, default=60000, help="characters of pages per Claude call")
     p.add_argument("--hype-limit", type=int, default=80, help="events to measure buzz for (2 searches each)")
     p.add_argument("--claude-workers", type=int, default=6)
     p.add_argument("--cache-hours", type=float, default=24)
+    p.add_argument("--search-only", action="store_true", help="only run and cache the Tavily listing searches")
     p.set_defaults(fn=ingest)
     p = sub.add_parser("serve")
     p.add_argument("--port", type=int, default=8765)
