@@ -27,6 +27,9 @@ searches plus 2 buzz searches per event, and about 40 Claude calls (extraction p
 explanations). Lower `--hype-limit` or the day range for a cheaper run. Only `ingest` and the one-line plan
 explanations need keys; weather (Open-Meteo), geocoding (Nominatim) and drive times (OSRM) are free and keyless.
 
+The repo includes a snapshot, `data/pulse.json` (729 events, Nov 12 – Dec 26 2026, gathered Dec 12), so
+`pulse.py serve` works right after cloning, with no keys. Run `ingest` again for fresh data.
+
 ## How it works
 
 ```
