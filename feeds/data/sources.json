@@ -83,6 +83,34 @@
    "url": "https://app.ticketmaster.com/discovery/v2/events.json",
    "area": "Triangle",
    "note": "Needs TICKETMASTER_API_KEY; skipped without it. Not yet tested with a live key. Read their Terms of Service on storing and showing data."
+  },
+  {
+   "name": "Duke Athletics",
+   "type": "athletics",
+   "url": "https://goduke.com/calendar.ashx/calendar.ics",
+   "area": "Durham",
+   "note": "Athletics iCal; only games at Durham, Chapel Hill, Raleigh or Cary venues."
+  },
+  {
+   "name": "UNC Athletics",
+   "type": "athletics",
+   "url": "https://goheels.com/calendar.ashx/calendar.ics",
+   "area": "Chapel Hill",
+   "note": "Athletics iCal; only games at Durham, Chapel Hill, Raleigh or Cary venues."
+  },
+  {
+   "name": "NC State Athletics",
+   "type": "athletics",
+   "url": "https://gopack.com/calendar.ashx/calendar.ics",
+   "area": "Raleigh",
+   "note": "Athletics iCal; only games at Durham, Chapel Hill, Raleigh or Cary venues."
+  },
+  {
+   "name": "NC Central Athletics",
+   "type": "athletics",
+   "url": "https://nccueaglepride.com/calendar.ashx/calendar.ics",
+   "area": "Durham",
+   "note": "Athletics iCal; only games at Durham, Chapel Hill, Raleigh or Cary venues."
   }
  ],
  "needs_key_or_paid": [

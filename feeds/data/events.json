@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-12T13:59:21-05:00",
+ "generated": "2026-12-12T14:30:25-05:00",
  "first": "2026-12-12",
  "last": "2026-12-18",
  "source_counts": {
-  "Starter list": 15,
+  "Starter list": 17,
   "Visit Raleigh": 29,
   "Visit Chapel Hill": 30,
   "NC State": 18,
@@ -15,7 +15,11 @@
   "Town of Carrboro": 11,
   "Town of Holly Springs": 58,
   "Orange County": 0,
-  "Ticketmaster": "FAILED: no TICKETMASTER_API_KEY, skipped"
+  "Ticketmaster": "FAILED: no TICKETMASTER_API_KEY, skipped",
+  "Duke Athletics": 4,
+  "UNC Athletics": 2,
+  "NC State Athletics": 1,
+  "NC Central Athletics": 1
  },
  "events": [
   {
@@ -2125,6 +2129,28 @@
    "id": "4c05b9852c13"
   },
   {
+   "title": "North Carolina Women's Basketball vs NC State",
+   "start": "2026-12-13T18:00:00-05:00",
+   "end": null,
+   "all_day": false,
+   "venue": "Carmichael Arena",
+   "address": "",
+   "lat": null,
+   "lng": null,
+   "url": "https://admin.goheels.com/calendar.aspx?game_id=27242&sport_id=15",
+   "categories": [
+    "College sports"
+   ],
+   "time_known": true,
+   "ongoing": false,
+   "sources": [
+    "UNC Athletics",
+    "NC State Athletics"
+   ],
+   "area": "Chapel Hill",
+   "id": "db440f6b4550"
+  },
+  {
    "title": "Duke Arts Presents: An Evening with Ren\u00e9e Elise Goldsberry",
    "start": "2026-12-13T19:00:00-05:00",
    "end": "2026-12-13T20:35:00-05:00",
@@ -2142,6 +2168,27 @@
    "area": "Durham",
    "time_known": true,
    "id": "72a6756246a0"
+  },
+  {
+   "title": "Duke University Women's Soccer vs Vanderbilt (NCAA College Cup)",
+   "start": "2026-12-13T19:00:00-05:00",
+   "end": null,
+   "all_day": false,
+   "venue": "WakeMed Soccer Park",
+   "address": "",
+   "lat": 35.78686,
+   "lng": -78.7549887,
+   "url": "https://admin.goduke.com/calendar.aspx?game_id=26082&sport_id=19",
+   "categories": [
+    "College sports"
+   ],
+   "time_known": true,
+   "ongoing": false,
+   "sources": [
+    "Duke Athletics"
+   ],
+   "area": "Durham",
+   "id": "d5f0ac5a1365"
   },
   {
    "title": "Children's Team Winter Program Break",
@@ -2933,6 +2980,27 @@
    "area": "Durham",
    "time_known": true,
    "id": "8eff25de668a"
+  },
+  {
+   "title": "Wire Raleigh-Durham: Advancing Women in Research networking",
+   "start": "2026-12-15T00:00:00-05:00",
+   "end": null,
+   "all_day": true,
+   "venue": "",
+   "address": "",
+   "lat": null,
+   "lng": null,
+   "url": "https://www.linkedin.com/posts/suanngriffin_please-join-us-december-15th-at-the-next-activity-7525963446501265408-PhU4",
+   "categories": [
+    "Social / networking"
+   ],
+   "time_known": false,
+   "ongoing": false,
+   "sources": [
+    "Starter list"
+   ],
+   "area": "Starter list",
+   "id": "eee867c7b78f"
   },
   {
    "title": "Children's Programming Break at East - December 15-31",
@@ -3968,6 +4036,27 @@
    "area": "Holly Springs",
    "time_known": true,
    "id": "a940c400638d"
+  },
+  {
+   "title": "Duke University Men's Basketball vs Campbell",
+   "start": "2026-12-15T19:00:00-05:00",
+   "end": null,
+   "all_day": false,
+   "venue": "Cameron Indoor Stadium",
+   "address": "",
+   "lat": 35.9974496,
+   "lng": -78.9422669,
+   "url": "https://admin.goduke.com/calendar.aspx?game_id=25760&sport_id=7",
+   "categories": [
+    "College sports"
+   ],
+   "time_known": true,
+   "ongoing": false,
+   "sources": [
+    "Duke Athletics"
+   ],
+   "area": "Durham",
+   "id": "8742b4d97be8"
   },
   {
    "title": "Children's Programming Break at East - December 15-31",
@@ -5316,6 +5405,27 @@
    "id": "bd0f2eb2e7c0"
   },
   {
+   "title": "North Carolina Central University Women's Basketball vs North Carolina A&T State",
+   "start": "2026-12-16T18:00:00-05:00",
+   "end": null,
+   "all_day": false,
+   "venue": "McDougald-McLendon Arena",
+   "address": "",
+   "lat": null,
+   "lng": null,
+   "url": "https://nccueaglepride.com/calendar.aspx?game_id=8506&sport_id=10",
+   "categories": [
+    "College sports"
+   ],
+   "time_known": true,
+   "ongoing": false,
+   "sources": [
+    "NC Central Athletics"
+   ],
+   "area": "Durham",
+   "id": "91357056a16f"
+  },
+  {
    "title": "Picturebooks Reconsidered: Adults Talking About Picturebooks",
    "start": "2026-12-16T18:15:00-05:00",
    "end": "2026-12-16T19:45:00-05:00",
@@ -5503,15 +5613,15 @@
    "id": "0e37ba7a08b5"
   },
   {
-   "title": "9:00 AM Yoga Flow for All",
+   "title": "Senior Walking Club, 9-9:45A, Hunt Center",
    "start": "2026-12-17T09:00:00-05:00",
-   "end": "2026-12-17T10:00:00-05:00",
+   "end": "2026-12-17T09:45:00-05:00",
    "all_day": false,
    "venue": "",
    "address": "301 Stinson Ave.Holly Springs, NC 27540",
    "lat": 35.64594390905,
    "lng": -78.832010863836,
-   "url": "https://www.hollyspringsnc.gov/Calendar.aspx?EID=16573",
+   "url": "https://www.hollyspringsnc.gov/Calendar.aspx?EID=14398",
    "categories": [
     "Government"
    ],
@@ -5521,7 +5631,7 @@
    ],
    "area": "Holly Springs",
    "time_known": true,
-   "id": "e4e53bfd9a9c"
+   "id": "fd353f77e923"
   },
   {
    "title": "Horseshoes Club, 9A-10:30A, Womble Park",
@@ -5545,15 +5655,15 @@
    "id": "fa3a8a7f4b1c"
   },
   {
-   "title": "Senior Walking Club, 9-9:45A, Hunt Center",
+   "title": "9:00 AM Yoga Flow for All",
    "start": "2026-12-17T09:00:00-05:00",
-   "end": "2026-12-17T09:45:00-05:00",
+   "end": "2026-12-17T10:00:00-05:00",
    "all_day": false,
    "venue": "",
    "address": "301 Stinson Ave.Holly Springs, NC 27540",
    "lat": 35.64594390905,
    "lng": -78.832010863836,
-   "url": "https://www.hollyspringsnc.gov/Calendar.aspx?EID=14398",
+   "url": "https://www.hollyspringsnc.gov/Calendar.aspx?EID=16573",
    "categories": [
     "Government"
    ],
@@ -5563,7 +5673,7 @@
    ],
    "area": "Holly Springs",
    "time_known": true,
-   "id": "fd353f77e923"
+   "id": "e4e53bfd9a9c"
   },
   {
    "title": "Apply to the Pack: A Guide for International Students",
@@ -5729,27 +5839,6 @@
    "id": "f8eb8c4c6104"
   },
   {
-   "title": "Fit Advantage, 10A-10:45A, Hunt Center",
-   "start": "2026-12-17T10:00:00-05:00",
-   "end": "2026-12-17T10:45:00-05:00",
-   "all_day": false,
-   "venue": "",
-   "address": "301 Stinson Ave.Holly Springs, NC 27540",
-   "lat": 35.64594390905,
-   "lng": -78.832010863836,
-   "url": "https://www.hollyspringsnc.gov/Calendar.aspx?EID=15924",
-   "categories": [
-    "Government"
-   ],
-   "ongoing": false,
-   "sources": [
-    "Town of Holly Springs"
-   ],
-   "area": "Holly Springs",
-   "time_known": true,
-   "id": "3320fbf918d9"
-  },
-  {
    "title": "10:00 AM Cardio & Strength Intervals",
    "start": "2026-12-17T10:00:00-05:00",
    "end": "2026-12-17T11:00:00-05:00",
@@ -5769,6 +5858,27 @@
    "area": "Holly Springs",
    "time_known": true,
    "id": "27d01423befc"
+  },
+  {
+   "title": "Fit Advantage, 10A-10:45A, Hunt Center",
+   "start": "2026-12-17T10:00:00-05:00",
+   "end": "2026-12-17T10:45:00-05:00",
+   "all_day": false,
+   "venue": "",
+   "address": "301 Stinson Ave.Holly Springs, NC 27540",
+   "lat": 35.64594390905,
+   "lng": -78.832010863836,
+   "url": "https://www.hollyspringsnc.gov/Calendar.aspx?EID=15924",
+   "categories": [
+    "Government"
+   ],
+   "ongoing": false,
+   "sources": [
+    "Town of Holly Springs"
+   ],
+   "area": "Holly Springs",
+   "time_known": true,
+   "id": "3320fbf918d9"
   },
   {
    "title": "Baby Storytime",
@@ -6389,6 +6499,27 @@
    "id": "27eab5ca0048"
   },
   {
+   "title": "North Carolina Women's Basketball vs Georgia Tech",
+   "start": "2026-12-17T18:00:00-05:00",
+   "end": null,
+   "all_day": false,
+   "venue": "Carmichael Arena",
+   "address": "",
+   "lat": null,
+   "lng": null,
+   "url": "https://admin.goheels.com/calendar.aspx?game_id=27243&sport_id=15",
+   "categories": [
+    "College sports"
+   ],
+   "time_known": true,
+   "ongoing": false,
+   "sources": [
+    "UNC Athletics"
+   ],
+   "area": "Chapel Hill",
+   "id": "6196d8b63f92"
+  },
+  {
    "title": "7:00 PM Yin Yoga",
    "start": "2026-12-17T19:00:00-05:00",
    "end": "2026-12-17T20:00:00-05:00",
@@ -6429,6 +6560,27 @@
    "area": "Carrboro",
    "time_known": true,
    "id": "c1b403ba0926"
+  },
+  {
+   "title": "Duke University Men's Basketball vs Grambling State",
+   "start": "2026-12-17T20:00:00-05:00",
+   "end": null,
+   "all_day": false,
+   "venue": "Cameron Indoor Stadium",
+   "address": "",
+   "lat": 35.9974496,
+   "lng": -78.9422669,
+   "url": "https://admin.goduke.com/calendar.aspx?game_id=25761&sport_id=7",
+   "categories": [
+    "College sports"
+   ],
+   "time_known": true,
+   "ongoing": false,
+   "sources": [
+    "Duke Athletics"
+   ],
+   "area": "Durham",
+   "id": "864520c3495f"
   },
   {
    "title": "Children's Programming Break at East - December 15-31",
@@ -6986,6 +7138,27 @@
    "id": "1a51a85e0da0"
   },
   {
+   "title": "Duke University Wrestling vs Gardner-Webb",
+   "start": "2026-12-18T17:00:00-05:00",
+   "end": null,
+   "all_day": false,
+   "venue": "Cameron Indoor Stadium",
+   "address": "",
+   "lat": 35.9974496,
+   "lng": -78.9422669,
+   "url": "https://admin.goduke.com/calendar.aspx?game_id=25840&sport_id=22",
+   "categories": [
+    "College sports"
+   ],
+   "time_known": true,
+   "ongoing": false,
+   "sources": [
+    "Duke Athletics"
+   ],
+   "area": "Durham",
+   "id": "102e86bebbae"
+  },
+  {
    "title": "Cameron Price is Right Trivia @ The Flying Pierogi Delicatessen",
    "start": "2026-12-18T20:00:00-05:00",
    "end": "2026-12-18T22:00:00-05:00",
@@ -7152,6 +7325,27 @@
    ],
    "area": "Starter list",
    "id": "42a96bd1d38e"
+  },
+  {
+   "title": "Triangle Startup Collective with Jon Klinger",
+   "start": "2027-02-08T18:00:00-05:00",
+   "end": "2027-02-08T20:00:00-05:00",
+   "all_day": false,
+   "venue": "Raleigh Founded",
+   "address": "509 W North St, Suite 224, Raleigh, NC 27603",
+   "lat": 35.784819769552,
+   "lng": -78.646353764292,
+   "url": "https://www.meetup.com/triangle-startup-collective/events/317319911/",
+   "categories": [
+    "Social / networking"
+   ],
+   "time_known": true,
+   "ongoing": false,
+   "sources": [
+    "Starter list"
+   ],
+   "area": "Starter list",
+   "id": "8cb4ac3885af"
   },
   {
    "title": "A Conversation with Larry David",

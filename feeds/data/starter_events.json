@@ -163,5 +163,27 @@
   "url": "https://www.eventbrite.com/e/new-years-eve-at-the-westin-raleigh-tickets-1999201401208",
   "note": "Ticketed",
   "time_known": true
+ },
+ {
+  "title": "Wire Raleigh-Durham: Advancing Women in Research networking",
+  "category": "Social / networking",
+  "start": "2026-12-15T00:00",
+  "end": null,
+  "venue": "",
+  "address": "",
+  "url": "https://www.linkedin.com/posts/suanngriffin_please-join-us-december-15th-at-the-next-activity-7525963446501265408-PhU4",
+  "note": "Evening; venue on registration page",
+  "time_known": false
+ },
+ {
+  "title": "Triangle Startup Collective with Jon Klinger",
+  "category": "Social / networking",
+  "start": "2027-02-08T18:00",
+  "end": "2027-02-08T20:00",
+  "venue": "Raleigh Founded",
+  "address": "509 W North St, Suite 224, Raleigh, NC 27603",
+  "url": "https://www.meetup.com/triangle-startup-collective/events/317319911/",
+  "note": "100 seats",
+  "time_known": true
  }
 ]

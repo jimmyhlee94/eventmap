@@ -152,7 +152,41 @@ def ticketmaster(src):
         if page >= d.get("page", {}).get("totalPages", 0) or page >= 5: return
         time.sleep(0.3)
 
-PARSERS = dict(ticketmaster=ticketmaster, curated=curated, localist=localist, bedework=bedework, libcal=libcal, civicplus=civicplus, simpleview=simpleview)
+LOCAL = r"(Durham|Chapel Hill|Raleigh|Cary), (N\.?C\.?),?\s*"
+
+def venue_point(name, city):
+    """OpenStreetMap Nominatim, only for a handful of athletics venues: cached, at most 1 request a second."""
+    key = f"venue:{name}, {city}"
+    if key not in geo_cache:
+        time.sleep(1.1)
+        q = urllib.parse.urlencode(dict(q=f"{name}, {city}, NC", format="json", limit=1))
+        try:
+            hit = json.loads(get("https://nominatim.openstreetmap.org/search?" + q))
+        except Exception as e:
+            print("  venue lookup failed:", name, e); return None
+        geo_cache[key] = [float(hit[0]["lat"]), float(hit[0]["lon"])] if hit else None
+    return geo_cache[key]
+
+def athletics(src):  # university athletics iCal; local venues only
+    text = re.sub(r"\r?\n[ \t]", "", get(src["url"]))
+    for block in text.split("BEGIN:VEVENT")[1:]:
+        f = {}
+        for line in block.split("END:VEVENT")[0].splitlines():
+            k, sep, v = line.partition(":")
+            if sep: f.setdefault(k.split(";")[0], v.replace("\\,", ",").replace("\\n", " "))
+        loc, when = f.get("LOCATION", ""), f.get("DTSTART", "")
+        m = re.match(LOCAL + r"(.*)", loc)
+        if not m or not when: continue
+        timed = "T" in when
+        start = utc(when) if timed else datetime.strptime(when, "%Y%m%d").replace(tzinfo=TZ)
+        city, venue = m.group(1), m.group(3).strip()
+        pt = venue_point(venue, city) if venue else None
+        r = ev(re.sub(r"^\[[A-Z]\]\s*", "", f.get("SUMMARY", "")), start, None, not timed, venue or city, "",
+               pt[0] if pt else None, pt[1] if pt else None, html.unescape(f.get("URL", "")), ["College sports"])
+        r["time_known"] = timed
+        yield r
+
+PARSERS = dict(athletics=athletics, ticketmaster=ticketmaster, curated=curated, localist=localist, bedework=bedework, libcal=libcal, civicplus=civicplus, simpleview=simpleview)
 
 def geocode(address):
     """US Census geocoder (free, no key). Only for real street addresses."""
@@ -178,6 +212,8 @@ for src in [dict(name="Starter list", type="curated", area="Starter list")] + SO
             n += 1
             e["ongoing"] = (last - first).days > 1
             key = (re.sub(r"[^a-z0-9]", "", e["title"].lower()), None if e["ongoing"] else e["start"].isoformat())
+            if src["type"] == "athletics":  # both schools list the same game
+                key = ("game", e["start"].isoformat(), e["venue"][-12:])
             if key in seen:
                 old = seen[key]
                 if src["name"] not in old["sources"]: old["sources"].append(src["name"])

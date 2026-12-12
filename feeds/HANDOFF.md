@@ -217,6 +217,20 @@ https://careers.dukehealth.org/us/en/events
 
 No upcoming clothing or coat drive with a confirmed date and place has been added yet.
 
+## Found through LinkedIn
+
+- **Wire Raleigh-Durham: Advancing Women in Research** (free registration; business attire donations accepted)
+  Tue Dec 15, 2026, evening. Venue: see registration link in the post
+  https://www.linkedin.com/posts/suanngriffin_please-join-us-december-15th-at-the-next-activity-7525963446501265408-PhU4
+- **Triangle Startup Collective with Jon Klinger** (100 seats, food provided)
+  Mon Feb 8, 2027, 6-8 PM, Raleigh Founded, 509 W North St, Suite 224, Raleigh
+  https://www.meetup.com/triangle-startup-collective/events/317319911/
+
+## School games
+
+68 home and local college games (Duke, UNC, NC State, NC Central) through January 31: see `GAMES.csv`.
+High school schedules are not included yet.
+
 ## Restaurants
 
 To be added.
