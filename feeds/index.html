@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triangle Events</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{margin:0;font:15px system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}
+header{padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #ddd}
+main{flex:1;display:flex;min-height:0}#list{width:42%;overflow:auto;padding:0 12px}#map{flex:1}
+h2{font-size:15px;position:sticky;top:0;background:#fff;margin:0;padding:8px 0}
+.e{padding:6px 0;border-bottom:1px solid #eee}.m{color:#555;font-size:13px}
+@media(max-width:700px){main{flex-direction:column}#list{width:auto;height:50%}}
+</style></head><body>
+<header><b>Triangle Events</b>
+<select id="view"><option value="day">Daily</option><option value="week">Weekly</option></select>
+<select id="day"></select><select id="area"><option value="">All sources' areas</option></select>
+<input id="q" placeholder="Search"><label><input type="checkbox" id="ongoing"> Show ongoing</label><span id="n" class="m"></span></header>
+<main><div id="list"></div><div id="map"></div></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/events.js"></script>
+<script>
+const D=window.EVENT_DATA,$=id=>document.getElementById(id);
+const map=L.map('map').setView([35.91,-78.85],10),pins=L.layerGroup().addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const days=[];for(let d=new Date(D.first+'T12:00:00Z');d.toISOString().slice(0,10)<=D.last;d.setUTCDate(d.getUTCDate()+1))days.push(d.toISOString().slice(0,10));
+const label=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+const extra=[...new Set(D.events.map(e=>e.start.slice(0,10)).filter(d=>d>D.last))].sort();
+[...days,...extra].forEach(d=>$('day').add(new Option(label(d),d)));
+[...new Set(D.events.map(e=>e.area))].sort().forEach(a=>$('area').add(new Option(a,a)));
+function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;return n}
+function draw(){
+  const week=$('view').value==='week',q=$('q').value.toLowerCase();$('day').disabled=week;
+  $('list').replaceChildren();pins.clearLayers();const shown=new Set();
+  for(const day of week?days:[$('day').value]){
+    const list=D.events.filter(e=>e.start.slice(0,10)<=day&&(e.end||e.start).slice(0,10)>=day
+      &&($('ongoing').checked||!e.ongoing)&&(!$('area').value||e.area===$('area').value)
+      &&(e.title+' '+e.venue+' '+e.address).toLowerCase().includes(q));
+    $('list').append(el('h2',label(day)+' ('+list.length+')'));
+    for(const e of list){
+      const row=el('div','','e'),a=el('a',e.title);
+      if(/^https?:\/\//i.test(e.url)){a.href=e.url;a.target='_blank';a.rel='noopener'}
+      const time=e.ongoing?'Ongoing':!e.time_known?'See link for time':e.all_day?'All day':new Date(e.start).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
+      row.append(a,el('div',[time,e.categories[0],e.venue||e.address,e.sources.join(', ')].filter(Boolean).join(' · '),'m'));
+      $('list').append(row);
+      if(e.lat!==null&&!shown.has(e.id)){shown.add(e.id);const p=el('div');p.append(el('b',e.title),el('div',e.venue||e.address));L.circleMarker([e.lat,e.lng],{radius:7}).bindPopup(p).addTo(pins)}
+    }
+  }
+  $('n').textContent=shown.size+' on map';
+}
+['view','day','area','q','ongoing'].forEach(i=>$(i).addEventListener('input',draw));draw();
+</script></body></html>

@@ -1,0 +1,157 @@
+{
+ "verified": [
+  {
+   "name": "Visit Raleigh",
+   "type": "simpleview",
+   "url": "https://www.visitraleigh.com/event/rss/",
+   "area": "Raleigh / Wake",
+   "note": "RSS (30 items); venue and coordinates come from each event page. Check terms before republishing."
+  },
+  {
+   "name": "Visit Chapel Hill",
+   "type": "simpleview",
+   "url": "https://www.visitchapelhill.org/event/rss/",
+   "area": "Chapel Hill / Orange",
+   "note": "RSS (30 items); same method and caveat."
+  },
+  {
+   "name": "NC State",
+   "type": "localist",
+   "url": "https://calendar.ncsu.edu/api/2/events",
+   "area": "Raleigh",
+   "note": "JSON API, no key; coordinates on some events."
+  },
+  {
+   "name": "UNC",
+   "type": "localist",
+   "url": "https://calendar.unc.edu/api/2/events",
+   "area": "Chapel Hill",
+   "note": "JSON API, no key; coordinates on some events."
+  },
+  {
+   "name": "Duke",
+   "type": "bedework",
+   "url": "https://calendar.duke.edu/events/index.json",
+   "area": "Durham",
+   "note": "JSON or ICS, no key; building names, no coordinates."
+  },
+  {
+   "name": "Durham County Library",
+   "type": "libcal",
+   "url": "https://durhamcountylibrary.libcal.com/ajax/calendar/list?c=14288&date=0000-00-00",
+   "area": "Durham",
+   "note": "JSON used by the library's own calendar page (undocumented, may change). Its iCal feed stops at 500 entries and missed upcoming events."
+  },
+  {
+   "name": "City of Durham",
+   "type": "civicplus",
+   "url": "https://www.durhamnc.gov/RSSFeed.aspx?ModID=58&CID=All-calendar.xml",
+   "area": "Durham",
+   "note": "RSS; meetings and city events."
+  },
+  {
+   "name": "Town of Apex",
+   "type": "civicplus",
+   "url": "https://www.apexnc.org/RSSFeed.aspx?ModID=58&CID=All-calendar.xml",
+   "area": "Apex",
+   "note": "RSS."
+  },
+  {
+   "name": "Town of Carrboro",
+   "type": "civicplus",
+   "url": "https://www.carrboronc.gov/RSSFeed.aspx?ModID=58&CID=All-calendar.xml",
+   "area": "Carrboro",
+   "note": "RSS."
+  },
+  {
+   "name": "Town of Holly Springs",
+   "type": "civicplus",
+   "url": "https://www.hollyspringsnc.gov/RSSFeed.aspx?ModID=58&CID=All-calendar.xml",
+   "area": "Holly Springs",
+   "note": "RSS."
+  },
+  {
+   "name": "Orange County",
+   "type": "civicplus",
+   "url": "https://www.orangecountync.gov/RSSFeed.aspx?ModID=58&CID=All-calendar.xml",
+   "area": "Orange County",
+   "note": "RSS; only 1 item when tested."
+  },
+  {
+   "name": "Ticketmaster",
+   "type": "ticketmaster",
+   "url": "https://app.ticketmaster.com/discovery/v2/events.json",
+   "area": "Triangle",
+   "note": "Needs TICKETMASTER_API_KEY; skipped without it. Not yet tested with a live key. Read their Terms of Service on storing and showing data."
+  }
+ ],
+ "needs_key_or_paid": [
+  {
+   "name": "Meetup",
+   "note": "Meetup's license terms say API use requires a Meetup Pro subscription."
+  },
+  {
+   "name": "Eventbrite",
+   "note": "Third-party pages say public event search was removed in 2019. Not confirmed with Eventbrite."
+  }
+ ],
+ "blocked_to_scripts": [
+  {
+   "name": "City of Raleigh",
+   "url": "https://raleighnc.gov/events",
+   "note": "Refused automated requests (403). Ask for a feed or permission."
+  },
+  {
+   "name": "Town of Chapel Hill",
+   "url": "https://www.chapelhillnc.gov/Events-directory",
+   "note": "Refused automated requests (403). Ask for a feed or permission."
+  },
+  {
+   "name": "Town of Cary",
+   "url": "https://www.carync.gov",
+   "note": "Refused automated requests (403). Ask for a feed or permission."
+  },
+  {
+   "name": "Town of Morrisville",
+   "url": "https://www.morrisvillenc.gov",
+   "note": "Refused automated requests (403). Ask for a feed or permission."
+  },
+  {
+   "name": "Town of Garner",
+   "url": "https://www.garnernc.gov",
+   "note": "Refused automated requests (403). Ask for a feed or permission."
+  },
+  {
+   "name": "Town of Hillsborough",
+   "url": "https://www.hillsboroughnc.gov",
+   "note": "Refused automated requests (403). Ask for a feed or permission."
+  }
+ ],
+ "no_feed_found_yet": [
+  {
+   "name": "Wake County and Wake libraries",
+   "url": "https://www.wake.gov/events",
+   "note": "Page loads; no feed tested."
+  },
+  {
+   "name": "Durham County government",
+   "url": "https://www.dconc.gov/residents/event-calendar",
+   "note": "Page loads; no feed tested."
+  },
+  {
+   "name": "Discover Durham",
+   "url": "https://www.discoverdurham.com/events",
+   "note": "RSS path returned 404. Biggest gap for Durham."
+  },
+  {
+   "name": "Town of Wake Forest",
+   "url": "https://www.wakeforestnc.gov/events",
+   "note": "Page loads; no feed tested."
+  },
+  {
+   "name": "GovEvents",
+   "url": "https://www.govevents.com/calendar",
+   "note": "Government-industry events; not tested."
+  }
+ ]
+}
