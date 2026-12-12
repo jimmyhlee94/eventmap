@@ -51,7 +51,7 @@ event for past ones) and text signals (sold out, lines, added shows). Claude sco
 
 | Rule | Meaning |
 |---|---|
-| `overlap(A, B)` | two big events, same area and day, nearby venues, overlapping times |
+| `overlap(A, B)` | two big events within 800 m, same day, overlapping times |
 | `crunch(Area, Day, Load)` | the evening crowd in an area passes 8,000: parking and traffic warning |
 | `overhyped(E)` / `sleeper(E)` | was the hype right: buzz vs actual turnout for past events |
 | `rain_risk(E, R)` | outdoor event on a day with ≥50% rain |

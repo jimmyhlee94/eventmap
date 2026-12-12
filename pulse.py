@@ -49,7 +49,7 @@ AREAS = {"Raleigh": (35.7796, -78.6382), "Durham": (35.9940, -78.8986),
          "Cary": (35.7915, -78.7811), "Chapel Hill": (35.9132, -79.0558)}
 BBOX = (-79.35, 35.50, -78.40, 36.20)                      # west, south, east, north
 DEFAULT_PINS = [("Duke Chapel", 36.0019, -78.9403), ("Old Well", 35.9121, -79.0512),
-                ("NC State Belltower", 35.7863, -78.6633), ("Koka Booth Amphitheatre", 35.7466, -78.7911)]
+                ("NC State Belltower", 35.7863, -78.6633), ("Koka Booth Amphitheatre", 35.7292, -78.7954)]
 # Popularity 1-5 is our own estimate (labeled as such in the UI).
 PARKS = [("Umstead State Park", "Raleigh", 35.8907, -78.7505, 5), ("Dorothea Dix Park", "Raleigh", 35.7672, -78.6631, 5),
          ("Pullen Park", "Raleigh", 35.7783, -78.6618, 4), ("Lake Johnson Park", "Raleigh", 35.7642, -78.7166, 3),
@@ -168,6 +168,111 @@ def cached(name, fn, max_age_h=None):
     v = fn()
     p.write_text(json.dumps(v))
     return v
+
+
+# =========================================================================== data cleaning
+
+NAME_STOP = {"the", "a", "an", "and", "of", "at", "in", "on", "for", "with", "annual", "nc", "presents", "live", "event",
+             "2025", "2026", "2027"}
+NAME_SYN = {"championship": "final", "championships": "final", "finals": "final", "fest": "festival", "xmas": "christmas",
+            "womens": "women", "mens": "men"}
+
+
+def name_tokens(name):
+    toks = re.findall(r"[a-z0-9]+", name.lower().replace("'", ""))
+    out = set()
+    for t in toks:
+        if t in NAME_STOP or re.fullmatch(r"\d+(st|nd|rd|th)", t):
+            continue
+        out.add(NAME_SYN.get(t, t))
+    return out
+
+
+def same_event(a, b):
+    """Two listings of one event: same day, nearby, and nearly the same name. One name contained in the other
+    allows up to 3 km (parade routes, campuses); a one-word name must be at the same spot."""
+    if a["date"] != b["date"]:
+        return False
+    km = haversine_km((a["lat"], a["lng"]), (b["lat"], b["lng"]))
+    ta, tb = name_tokens(a["name"]), name_tokens(b["name"])
+    if not ta or not tb or km > 8:
+        return False
+    small, big = sorted((ta, tb), key=len)
+    reach = 8 if len(small) >= 3 else 3 if len(small) == 2 else 0.3    # longer shared names may sit further apart
+    if small <= big and len(big) <= len(small) + 2 and km <= reach:
+        return True
+    return km <= 1.0 and len(ta & tb) / len(ta | tb) >= 0.6
+
+
+def simplify_venue(v):
+    v = re.split(r"\s+(?:at|@)\s+|\s+[-–(]\s*|,", v, maxsplit=1)[0]
+    return v.strip()
+
+
+def clean_events(events, relocate=False):
+    """One position per venue (OpenStreetMap when found, else the median of Claude's guesses), then merge
+    duplicate listings of the same event. With relocate=True, venues only Claude placed are looked up again
+    in OpenStreetMap by a simpler name (1 request/second, cached)."""
+    by_venue = defaultdict(list)
+    for e in events:
+        by_venue[slug(e["venue"], 40)].append(e)
+    moved = 0
+    for vid, evs in by_venue.items():
+        osm = [e for e in evs if e.get("geo") == "osm"]
+        if osm:
+            la, lo, geo = osm[0]["lat"], osm[0]["lng"], "osm"
+        else:
+            lats, lngs = sorted(e["lat"] for e in evs), sorted(e["lng"] for e in evs)
+            la, lo, geo = lats[len(lats) // 2], lngs[len(lngs) // 2], "claude"
+            if relocate:
+                name, area = simplify_venue(evs[0]["venue"]), evs[0]["area"]
+                for q in (f"{name}, {area}, NC", f"{evs[0]['venue']}, NC"):
+                    try:
+                        _, gla, glo = geocode(q)
+                    except Exception:
+                        continue
+                    if in_bbox(gla, glo) and haversine_km((gla, glo), (la, lo)) < 25:
+                        la, lo, geo = gla, glo, "osm"
+                        break
+        town = re.match(r"\s*downtown (raleigh|durham|cary|chapel hill)\b", evs[0]["venue"].lower())
+        if town:                                            # "Downtown X ..." belongs downtown, whatever a lookup says
+            center = AREAS[town.group(1).title()]
+            if haversine_km(center, (la, lo)) > 2:
+                la, lo, geo = center[0], center[1], "downtown"
+        for e in evs:
+            if (round(e["lat"], 5), round(e["lng"], 5)) != (round(la, 5), round(lo, 5)):
+                moved += 1
+            e["lat"], e["lng"], e["geo"] = la, lo, geo
+    # merge duplicates: keep the listing with the most hype, then the biggest crowd
+    rank = lambda e: ((e.get("hype") or {}).get("score", 1), e.get("crowd_expected") or 0, len(json.dumps(e)))
+    by_day = defaultdict(list)
+    for e in events:
+        by_day[e["date"]].append(e)
+    kept, merged = [], 0
+    for day, evs in by_day.items():
+        groups = []
+        for e in sorted(evs, key=rank, reverse=True):
+            g = next((g for g in groups if same_event(g[0], e)), None)
+            if g:
+                g.append(e)
+                merged += 1
+            else:
+                groups.append([e])
+        for g in groups:
+            keep = dict(g[0])
+            if len(g) > 1:
+                keep["merged_from"] = sorted({x["name"] for x in g[1:]} - {keep["name"]})
+            kept.append(keep)
+    return sorted(kept, key=lambda e: (e["date"], e["start"])), moved, merged
+
+
+def clean_cmd(args):
+    path = Path(args.data) if args.data else DATA
+    db = json.loads(path.read_text())
+    n = len(db["events"])
+    db["events"], moved, merged = clean_events(db["events"], relocate=True)
+    path.write_text(json.dumps(db, indent=1))
+    log(f"{n} -> {len(db['events'])} events ({merged} duplicates merged, {moved} event positions corrected); wrote {path}")
 
 
 # =========================================================================== Datalog
@@ -477,8 +582,8 @@ Datalog.BUILTINS = {"unvisited": _bi_unvisited, "member": _bi_member, "edge": _b
 # Insights over the whole time range. Facts come from Claude + Tavily (events, crowds, hype),
 # Open-Meteo (weather), OSRM (drive times) and the pins on the map.
 INSIGHT_RULES = r"""
-% Two big events in the same area, same day, at nearby venues, at overlapping times.
-overlap(A, B) :- event(A, _, Ar, Day, SA, EA, _, _), event(B, _, Ar, Day, SB, EB, _, _), A < B, SA < EB, SB < EA, venue_of(A, VA), venue_of(B, VB), near(VA, VB), crowd(A, CA), crowd(B, CB), CA + CB >= 1500.
+% Two big events (800+ each, 4,000+ together) within 800 m of each other, same day, overlapping times.
+overlap(A, B) :- event(A, _, Ar, Day, SA, EA, _, _), event(B, _, Ar, Day, SB, EB, _, _), A < B, SA < EB, SB < EA, close(A, B), crowd(A, CA), crowd(B, CB), CA >= 800, CB >= 800, CA + CB >= 4000.
 
 % Everyone out in one area on one evening (events ending after 6 PM).
 night_load(Ar, Day, sum(C)) :- event(E, _, Ar, Day, _, En, _, _), En >= 1080, crowd(E, C).
@@ -815,13 +920,16 @@ def ingest(args):
     for e in events.values():
         try:
             _, la, lo = geocode(f"{e['venue']}, {e['address']}" if e["address"] else f"{e['venue']}, {e['area']} NC")
-            if haversine_km((la, lo), (e["lat"], e["lng"])) < 15 or not in_bbox(e["lat"], e["lng"]):
+            if haversine_km((la, lo), (e["lat"], e["lng"])) < 5 or not in_bbox(e["lat"], e["lng"]):
                 e["lat"], e["lng"], e["geo"] = la, lo, "osm"
         except Exception:
             e["geo"] = "claude"
         if e["area"] == "Other":
             e["area"] = nearest_area(e["lat"], e["lng"])
     events = {k: e for k, e in events.items() if in_bbox(e["lat"], e["lng"])}
+    cleaned, moved, merged = clean_events(list(events.values()), relocate=True)
+    events = {e["id"]: e for e in cleaned}
+    log(f"{len(events)} events after merging {merged} duplicates ({moved} positions corrected)")
 
     # 4. Buzz per event: volume, local mentions, momentum (last 7 days vs the 7 before), text signals.
     ranked = sorted(events.values(), key=lambda e: (-(e["crowd_expected"] or 0)))[: args.hype_limit]
@@ -897,6 +1005,9 @@ class World:
 
     def __init__(self, path=DATA):
         self.db = json.loads(Path(path).read_text())
+        self.db["events"], moved, merged = clean_events(self.db["events"])
+        if moved or merged:
+            log(f"cleaned on load: {merged} duplicates merged, {moved} positions unified (run `pulse.py clean` to save)")
         self.today = date.fromisoformat(self.db["today"])
         self.events = {e["id"]: e for e in self.db["events"]}
         for e in self.events.values():
@@ -932,15 +1043,15 @@ class World:
             h = e.get("hype") or {}
             dl.add("hype", e["id"], int(h.get("score", 1)), float(h.get("momentum", 0)))
             dl.add("past" if e["past"] else "upcoming", e["id"])
-        venues = {}
+        same_day = defaultdict(list)
         for e in self.events.values():
-            venues.setdefault(e["venue_id"], (e["lat"], e["lng"]))
-        vs = list(venues.items())
-        for i, (a, pa) in enumerate(vs):
-            for b, pb in vs[i:]:
-                if haversine_km(pa, pb) <= 1.5:
-                    dl.add("near", a, b)
-                    dl.add("near", b, a)
+            same_day[e["date"]].append(e)
+        for evs in same_day.values():                       # close(A, B): events within 800 m on the same day
+            for i, a in enumerate(evs):
+                for b in evs[i + 1:]:
+                    if haversine_km((a["lat"], a["lng"]), (b["lat"], b["lng"])) <= 0.8:
+                        dl.add("close", a["id"], b["id"])
+                        dl.add("close", b["id"], a["id"])
         for day, areas in self.db["weather"].items():
             for ar, w in areas.items():
                 dl.add("weather", day, ar, w["code"], round(w["tmax"] or 0), int(w["rain"] or 0))
@@ -1645,6 +1756,9 @@ def main():
     p.add_argument("--cache-hours", type=float, default=24)
     p.add_argument("--search-only", action="store_true", help="only run and cache the Tavily listing searches")
     p.set_defaults(fn=ingest)
+    p = sub.add_parser("clean", help="fix venue positions and merge duplicate events in the data file")
+    p.add_argument("--data", help="dataset (default data/pulse.json)")
+    p.set_defaults(fn=clean_cmd)
     p = sub.add_parser("serve")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--data", help="dataset to serve (default data/pulse.json)")

@@ -75,6 +75,8 @@ No MCP? The same tools work from the shell: `.venv/bin/python pulse.py ctl <tool
 - `pulse.py` holds everything on the Python side: ingest (Tavily + Claude structured outputs), weather (Open-Meteo),
   geocoding (Nominatim, 1 request/second, cached), drive times (OSRM), the Datalog engine, `World` (facts, insights,
   planner), `Hub` (view state + tools), the HTTP/WebSocket server, the MCP server and the CLI.
+- `pulse.py clean` fixes venue positions and merges duplicate listings in `data/pulse.json` (ingest runs it
+  too; the server also cleans on load without network lookups).
 - `index.html` is the whole front end, no build step. MapLibre and deck.gl are bundled in `vendor/` and served by
   `pulse.py` (`/vendor/...`); keep it that way so the page works where CDNs are blocked.
 - The rules are the `INSIGHT_RULES` and `PLAN_RULES` strings in `pulse.py`. A `%` comment line right above a rule
